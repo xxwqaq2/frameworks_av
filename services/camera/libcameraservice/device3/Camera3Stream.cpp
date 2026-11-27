@@ -795,6 +795,14 @@ status_t Camera3Stream::returnBuffer(const camera_stream_buffer &buffer,
 
     // Buffer status may be changed, so make a copy of the stream_buffer struct.
     camera_stream_buffer b = buffer;
+#ifdef CAMERA_ALLOW_NONINCREASING_TIMESTAMPS
+    // OPlus multi-frame stills tag successive RAW16 buffers four nanoseconds
+    // apart in reverse order. APS needs the original timestamp to match metadata.
+    if (mOriginalFormat == HAL_PIXEL_FORMAT_RAW16 && timestamp > 0 &&
+            timestamp < mLastTimestamp && mLastTimestamp - timestamp == 4) {
+        timestampIncreasing = false;
+    }
+#endif
     if (timestampIncreasing && timestamp != 0 && timestamp <= mLastTimestamp
             && b.status != CAMERA_BUFFER_STATUS_ERROR) {
         ALOGE("%s: Stream %d: timestamp %" PRId64 " is not increasing. Prev timestamp %" PRId64,

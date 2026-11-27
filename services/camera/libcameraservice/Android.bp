@@ -258,6 +258,9 @@ cc_library {
     ] + select(soong_config_variable("camera", "package_name"), {
         any @ flag_val: ["-DCAMERA_PACKAGE_NAME=\"" + flag_val + "\""],
         default: [],
+    }) + select(soong_config_variable("camera", "allow_nonincreasing_timestamps"), {
+        "true": ["-DCAMERA_ALLOW_NONINCREASING_TIMESTAMPS"],
+        default: [],
     }) + select(soong_config_variable("camera", "needs_client_info_lib"), {
         true: ["-DCAMERA_NEEDS_CLIENT_INFO_LIB"],
         false: [],
