@@ -30,6 +30,8 @@
 #include <renderengine/RenderEngine.h>
 #include <utils/Log.h>
 
+#include <vector>
+
 namespace android {
 
 static const int64_t kAcquireBufferTimeoutNs = 100000000LL;
@@ -199,11 +201,11 @@ void FrameCaptureLayer::onBuffersReleased() {
     ALOGV("onBuffersReleased");
     Mutex::Autolock _lock(mLock);
 
-    uint64_t mask = 0;
-    mConsumer->getReleasedBuffers(&mask);
-    for (int i = 0; i < BufferQueue::NUM_BUFFER_SLOTS; i++) {
-        if (mask & (1ULL << i)) {
-            mSlotToBufferMap[i] = nullptr;
+    std::vector<bool> releasedSlots;
+    if (mConsumer->getReleasedBuffersExtended(&releasedSlots) != OK) return;
+    for (size_t i = 0; i < releasedSlots.size(); ++i) {
+        if (releasedSlots[i]) {
+            mSlotToBufferMap.erase(static_cast<int32_t>(i));
         }
     }
 }
